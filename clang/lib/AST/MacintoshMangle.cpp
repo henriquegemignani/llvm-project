@@ -868,7 +868,7 @@ void MacintoshMangleContextImpl::mangleCXXName(GlobalDecl GD,
       Out << 'v';
     else
       for (const ParmVarDecl *Param : MD->parameters())
-        PrintType(Param->getType(), getASTContext(), Out);
+        PrintType(Param->getType().getUnqualifiedType(), getASTContext(), Out);
 
     if (MD->isVariadic())
       Out << 'e';
@@ -893,7 +893,7 @@ void MacintoshMangleContextImpl::mangleCXXName(GlobalDecl GD,
       Out << 'v';
     else
       for (const ParmVarDecl *Param : FD->parameters())
-        PrintType(Param->getType(), getASTContext(), Out);
+        PrintType(Param->getType().getUnqualifiedType(), getASTContext(), Out);
 
     if (FD->isVariadic())
       Out << 'e';
