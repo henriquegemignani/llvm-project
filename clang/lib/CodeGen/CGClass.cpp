@@ -1535,7 +1535,10 @@ void CodeGenFunction::EmitDestructorBody(FunctionArgList &Args) {
   // by Sema), but the Itanium ABI doesn't make them optional and Clang may
   // in fact emit references to them from other compilations, so emit them
   // as functions containing a trap instruction.
-  if (DtorType != Dtor_Base && Dtor->getParent()->isAbstract()) {
+  // CodeWarrior has a single destructor symbol, which derived classes call to
+  // destroy their base, so it needs its body.
+  if (DtorType != Dtor_Base && Dtor->getParent()->isAbstract() &&
+      getContext().getTargetInfo().getCXXABI() != TargetCXXABI::CodeWarrior) {
     llvm::CallInst *TrapCall = EmitTrapCall(llvm::Intrinsic::trap);
     TrapCall->setDoesNotReturn();
     TrapCall->setDoesNotThrow();
