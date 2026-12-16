@@ -804,11 +804,10 @@ void CodeGenFunction::EmitConstructorBody(FunctionArgList &Args) {
   EmitAsanPrologueOrEpilogue(true);
   const CXXConstructorDecl *Ctor = cast<CXXConstructorDecl>(CurGD.getDecl());
   CXXCtorType CtorType = CurGD.getCtorType();
-  if (CGM.getTarget().getCXXABI() == TargetCXXABI::CodeWarrior) {
-    if (CtorType == Ctor_Base) {
-      return;
-    }
-  }
+  // CodeWarrior has no constructor variants: both share a symbol, so whichever
+  // one is emitted first has to be the whole constructor.
+  if (CGM.getTarget().getCXXABI() == TargetCXXABI::CodeWarrior)
+    CtorType = Ctor_Complete;
   assert((CGM.getTarget().getCXXABI().hasConstructorVariants() ||
           CtorType == Ctor_Complete) &&
          "can only generate complete ctor for this ABI");
