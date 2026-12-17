@@ -2462,6 +2462,10 @@ DiagnosticBuilder ItaniumRecordLayoutBuilder::Diag(SourceLocation Loc,
 /// of the given class (considering it as a base class) when allocating
 /// objects?
 static bool mustSkipTailPadding(TargetCXXABI ABI, const CXXRecordDecl *RD) {
+  // CodeWarrior never places derived members in the tail padding of a base.
+  if (ABI.getKind() == TargetCXXABI::CodeWarrior)
+    return true;
+
   switch (ABI.getTailPaddingUseRules()) {
   case TargetCXXABI::AlwaysUseTailPadding:
     return false;
